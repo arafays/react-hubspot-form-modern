@@ -1,0 +1,46 @@
+# Source code
+src/
+
+# Configuration files
+.gitignore
+.prettierrc
+.eslintrc*
+biome.json
+tsconfig*.json
+jest.config.js
+
+# Test files
+**/*.test.*
+**/*.spec.*
+**/test-setup.ts
+
+# Development dependencies
+node_modules/
+coverage/
+
+# Build artifacts not for distribution
+*.tsbuildinfo
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Documentation (keep README)
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
