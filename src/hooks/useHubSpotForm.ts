@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import type { UseHubSpotFormOptions, UseHubSpotFormReturn } from '../types';
 import { loadHubSpotScript, waitForHubSpot } from '../utils/script-loader';
 
@@ -16,6 +16,10 @@ export const useHubSpotForm = ({
     hasError: false,
     error: undefined as Error | undefined,
   });
+
+  // Memoize options and callbacks to prevent unnecessary re-renders
+  const stableOptions = useMemo(() => options, [JSON.stringify(options)]);
+  const stableCallbacks = useMemo(() => callbacks, [JSON.stringify(callbacks)]);
 
   const createForm = useCallback(async () => {
     if (!formRef.current) return;
@@ -39,8 +43,8 @@ export const useHubSpotForm = ({
         portalId,
         formId,
         target: `#${targetId}`,
-        ...options,
-        ...callbacks,
+        ...stableOptions,
+        ...stableCallbacks,
       });
 
       setState({ isLoading: false, isLoaded: true, hasError: false, error: undefined });
@@ -49,15 +53,15 @@ export const useHubSpotForm = ({
       setState({ isLoading: false, isLoaded: false, hasError: true, error: formError });
 
       // Call error callback if provided
-      if (callbacks.onFormDefinitionFetchError) {
-        callbacks.onFormDefinitionFetchError(formError, {
+      if (stableCallbacks.onFormDefinitionFetchError) {
+        stableCallbacks.onFormDefinitionFetchError(formError, {
           portalId,
           formId,
           target: `#${targetId}`,
         });
       }
     }
-  }, [portalId, formId, options, callbacks, loadingTimeout]);
+  }, [portalId, formId, stableOptions, stableCallbacks, loadingTimeout]);
 
   const reload = useCallback(() => {
     if (formRef.current) {

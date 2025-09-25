@@ -1,8 +1,9 @@
 'use client';
 
-import React, { forwardRef, useEffect, useState } from 'react';
-import type { HubSpotFormProps } from '../types';
+import type React from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { HubSpotForm } from '../components/HubSpotForm';
+import type { HubSpotFormProps } from '../types';
 
 interface HubSpotFormNextJSProps extends HubSpotFormProps {
   /**
@@ -18,22 +19,20 @@ interface HubSpotFormNextJSProps extends HubSpotFormProps {
 }
 
 const SSRSafeLoading: React.FC = () => (
-  <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
-    Loading form...
-  </div>
+  <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>Loading form...</div>
 );
 
 /**
  * HubSpotFormNextJS - A Next.js optimized version of the HubSpot form component
- * 
+ *
  * This component handles SSR/SSG scenarios and provides Next.js specific optimizations.
  * It automatically detects server-side rendering and defers form loading to the client.
- * 
+ *
  * @example
  * ```tsx
  * // In a Next.js page or component
  * import { HubSpotFormNextJS } from '@arafays/react-hubspot-form/nextjs';
- * 
+ *
  * export default function ContactPage() {
  *   return (
  *     <HubSpotFormNextJS
@@ -51,15 +50,7 @@ const SSRSafeLoading: React.FC = () => (
  * ```
  */
 export const HubSpotFormNextJS = forwardRef<HTMLDivElement, HubSpotFormNextJSProps>(
-  (
-    {
-      preloadScript = false,
-      priority = false,
-      loading,
-      ...props
-    },
-    ref
-  ) => {
+  ({ preloadScript = false, priority = false, loading, ...props }, ref) => {
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {

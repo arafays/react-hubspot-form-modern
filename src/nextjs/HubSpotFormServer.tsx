@@ -1,7 +1,8 @@
-import React from 'react';
+import type React from 'react';
 import type { HubSpotFormProps } from '../types';
 
-interface HubSpotFormServerProps extends Omit<HubSpotFormProps, 'loading' | 'error' | keyof import('../types').HubSpotCallbacks> {
+interface HubSpotFormServerProps
+  extends Omit<HubSpotFormProps, 'loading' | 'error' | keyof import('../types').HubSpotCallbacks> {
   /**
    * Fallback content to show before hydration
    */
@@ -13,36 +14,34 @@ interface HubSpotFormServerProps extends Omit<HubSpotFormProps, 'loading' | 'err
 }
 
 const DefaultFallback: React.FC<{ portalId: string; formId: string }> = ({ portalId, formId }) => (
-  <div 
-    style={{ 
-      padding: '40px 20px', 
-      textAlign: 'center', 
+  <div
+    style={{
+      padding: '40px 20px',
+      textAlign: 'center',
       border: '2px dashed #e1e5e9',
       borderRadius: '8px',
       backgroundColor: '#f8f9fa',
-      color: '#6c757d'
+      color: '#6c757d',
     }}
   >
     <div style={{ marginBottom: '16px' }}>📝</div>
     <div>HubSpot Form Loading...</div>
-    <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.7 }}>
-      Form ID: {formId}
-    </div>
+    <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.7 }}>Form ID: {formId}</div>
   </div>
 );
 
 /**
  * HubSpotFormServer - A server-safe React component for HubSpot forms
- * 
+ *
  * This component can be safely rendered on the server and provides a fallback
  * until the client-side hydration occurs. Perfect for React Server Components
  * in Next.js 13+ app directory.
- * 
+ *
  * @example
  * ```tsx
  * // In a React Server Component
  * import { HubSpotFormServer } from '@arafays/react-hubspot-form/nextjs';
- * 
+ *
  * export default function ContactPage() {
  *   return (
  *     <main>
@@ -75,11 +74,7 @@ export const HubSpotFormServer: React.FC<HubSpotFormServerProps> = ({
   return (
     <>
       {preloadScript && (
-        <link
-          rel="preload"
-          as="script"
-          href="https://js.hsforms.net/forms/embed/v2.js"
-        />
+        <link rel="preload" as="script" href="https://js.hsforms.net/forms/embed/v2.js" />
       )}
       <div
         className={className}

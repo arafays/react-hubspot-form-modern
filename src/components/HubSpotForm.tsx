@@ -1,6 +1,7 @@
-import React, { forwardRef } from 'react';
-import type { HubSpotFormProps } from '../types';
+import type React from 'react';
+import { forwardRef } from 'react';
 import { useHubSpotForm } from '../hooks/useHubSpotForm';
+import type { HubSpotFormProps } from '../types';
 
 const DefaultLoading: React.FC = () => (
   <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>Loading form...</div>
@@ -24,7 +25,7 @@ const DefaultError: React.FC<{ error?: Error }> = ({ error }) => (
 
 /**
  * HubSpotForm - A modern React component for embedding HubSpot forms
- * 
+ *
  * @example
  * ```tsx
  * <HubSpotForm
@@ -70,7 +71,13 @@ export const HubSpotForm = forwardRef<HTMLDivElement, HubSpotFormProps>(
       onFormSubmitError,
     };
 
-    const { formRef, isLoading, isLoaded, hasError, error: formError } = useHubSpotForm({
+    const {
+      formRef,
+      isLoading,
+      isLoaded,
+      hasError,
+      error: formError,
+    } = useHubSpotForm({
       portalId,
       formId,
       options,
