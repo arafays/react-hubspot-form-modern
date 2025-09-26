@@ -2,15 +2,7 @@
   "name": "@arafays/react-hubspot-form",
   "version": "2.0.0",
   "description": "A modern React component to render HubSpot forms with full TypeScript support and Next.js compatibility",
-  "keywords": [
-    "react",
-    "nextjs",
-    "hubspot",
-    "form",
-    "typescript",
-    "ssr",
-    "server-components"
-  ],
+  "keywords": ["react", "nextjs", "hubspot", "form", "typescript", "ssr", "server-components"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/arafays/react-hubspot-form-modern.git"
@@ -49,11 +41,10 @@
       }
     }
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
+  "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=16.0.0"

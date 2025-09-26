@@ -26,7 +26,7 @@ describe('HubSpotFormServer', () => {
       const formContainer = container.querySelector('[data-hubspot-form]');
       expect(formContainer).toHaveAttribute('data-hubspot-form', '12345-test-form');
       expect(formContainer).toHaveAttribute('data-server', 'true');
-      expect(formContainer).toHaveProperty('suppressHydrationWarning', true);
+      // suppressHydrationWarning is a React prop, not a DOM attribute
     });
 
     it('should apply default container style', () => {
@@ -64,16 +64,17 @@ describe('HubSpotFormServer', () => {
     it('should render null fallback', () => {
       const { container } = render(<HubSpotFormServer {...defaultProps} fallback={null} />);
 
-      const formContainer = container.querySelector('[data-hubspot-form]') as HTMLElement;
-      // When fallback is null, it should render nothing inside the container
-      const fallbackContent = formContainer.querySelector('div[style*="padding"]');
-      expect(fallbackContent).toBeNull();
-      
-      // Should not show default fallback
+      // Should not render the default fallback
       expect(screen.queryByText('HubSpot Form Loading...')).not.toBeInTheDocument();
-    });
+      expect(screen.queryByText('📝')).not.toBeInTheDocument();
 
-    it('should render string fallback', () => {
+       // Content should be null but container should still exist
+       const formContainer = container.querySelector('[data-hubspot-form]');
+       expect(formContainer).toBeInTheDocument();
+       expect(formContainer).toBeEmptyDOMElement();
+     });
+
+     it('should render string fallback', () => {
       render(<HubSpotFormServer {...defaultProps} fallback="Loading your form..." />);
 
       expect(screen.getByText('Loading your form...')).toBeInTheDocument();
@@ -136,11 +137,11 @@ describe('HubSpotFormServer', () => {
 
   describe('container styling and props', () => {
     it('should apply custom className', () => {
-      const { container } = render(
+  const { container: _container } = render(
         <HubSpotFormServer {...defaultProps} className="custom-server-class" />
       );
 
-      const formContainer = container.firstChild as HTMLElement;
+  const formContainer = _container.firstChild as HTMLElement;
       expect(formContainer).toHaveClass('custom-server-class');
     });
 
@@ -210,13 +211,20 @@ describe('HubSpotFormServer', () => {
     });
 
     it('should set correct data attributes', () => {
-      const { container } = render(<HubSpotFormServer {...defaultProps} />);
+      const { container } = render(
+        <HubSpotFormServer
+          {...defaultProps}
+          className="server-form"
+          data-testid="server-form-container"
+        />
+      );
 
       const formContainer = container.firstChild as HTMLElement;
+      expect(formContainer).toHaveClass('server-form');
+      expect(formContainer).toHaveAttribute('data-testid', 'server-form-container');
       expect(formContainer).toHaveAttribute('data-hubspot-form', '12345-test-form');
       expect(formContainer).toHaveAttribute('data-server', 'true');
-      expect(formContainer).toHaveAttribute('suppressHydrationWarning');
-    });
+      // suppressHydrationWarning is a React prop, not a DOM attribute
   });
 
   describe('different portal and form IDs', () => {
@@ -234,7 +242,7 @@ describe('HubSpotFormServer', () => {
 
         const formContainer = container.firstChild as HTMLElement;
         expect(formContainer).toHaveAttribute('data-hubspot-form', `${portalId}-${formId}`);
-        
+
         // Check default fallback shows correct form ID
         expect(screen.getByText(`Form ID: ${formId}`)).toBeInTheDocument();
       });
@@ -323,7 +331,7 @@ describe('HubSpotFormServer', () => {
       render(<HubSpotFormServer portalId="portal123" formId="contact-us-form" />);
 
       expect(screen.getByText('Form ID: contact-us-form')).toBeInTheDocument();
-      
+
       const formContainer = screen.getByRole('generic', { hidden: true });
       expect(formContainer).toHaveAttribute('data-hubspot-form', 'portal123-contact-us-form');
     });
@@ -377,13 +385,13 @@ describe('HubSpotFormServer', () => {
       const { container: container1 } = render(
         <HubSpotFormServer {...defaultProps} fallback={false as any} />
       );
-      
+
       expect(container1.firstChild?.textContent).toBe('');
 
       const { container: container2 } = render(
         <HubSpotFormServer {...defaultProps} fallback={true as any} />
       );
-      
+
       expect(container2.firstChild?.textContent).toBe('');
     });
   });
@@ -398,10 +406,10 @@ describe('HubSpotFormServer', () => {
       };
 
       const { rerender } = render(<HubSpotFormServer {...props} />);
-      
+
       // Re-render with same props
       rerender(<HubSpotFormServer {...props} />);
-      
+
       // Component should handle this gracefully
       expect(screen.getByText('Loading')).toBeInTheDocument();
     });

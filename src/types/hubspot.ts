@@ -14,6 +14,7 @@ export interface HubSpotFormOptions {
   portalId: string;
   formId: string;
   target?: string;
+  region?: string;
   redirectUrl?: string;
   inlineMessage?: string;
   cssRequired?: string;

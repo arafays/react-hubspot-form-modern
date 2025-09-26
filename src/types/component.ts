@@ -16,6 +16,8 @@ export interface HubSpotFormProps extends HubSpotCallbacks {
   style?: React.CSSProperties;
   /** Additional HubSpot form options */
   options?: Partial<Omit<HubSpotFormOptions, 'portalId' | 'formId' | 'target'>>;
+  /** HubSpot data region (required for newer accounts) */
+  region?: string;
   /** Loading timeout in milliseconds (default: 10000) */
   loadingTimeout?: number;
   /** Whether to load the HubSpot script immediately (default: true) */
@@ -32,12 +34,13 @@ export interface HubSpotFormState {
 export interface UseHubSpotFormOptions {
   portalId: string;
   formId: string;
+  region?: string;
   options?: Partial<Omit<HubSpotFormOptions, 'portalId' | 'formId' | 'target'>>;
   callbacks?: HubSpotCallbacks;
   loadingTimeout?: number;
 }
 
 export interface UseHubSpotFormReturn extends HubSpotFormState {
-  formRef: React.RefObject<HTMLDivElement>;
-  reload: () => void;
+  formRef: (el: HTMLDivElement | null) => void;
+  reload: () => Promise<void>;
 }

@@ -4,6 +4,7 @@
     "module": "ES2020",
     "outDir": "dist/esm",
     "noEmit": false,
-    "declaration": false
+    "declaration": false,
+    "declarationMap": false
   }
 }

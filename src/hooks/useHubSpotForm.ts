@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { UseHubSpotFormOptions, UseHubSpotFormReturn } from '../types';
 import { loadHubSpotScript, waitForHubSpot } from '../utils/script-loader';
+
+export const IS_CLIENT = typeof window !== 'undefined';
 
 export const useHubSpotForm = ({
   portalId,
   formId,
+  region,
   options = {},
   callbacks = {},
   loadingTimeout = 10000,
 }: UseHubSpotFormOptions): UseHubSpotFormReturn => {
-  const formRef = useRef<HTMLDivElement>(null);
+  const elementRef = useRef<HTMLDivElement | null>(null);
+  const formRef = useCallback((el: HTMLDivElement | null) => {
+    elementRef.current = el;
+  }, []);
   const [state, setState] = useState({
     isLoading: true,
     isLoaded: false,
@@ -17,19 +23,15 @@ export const useHubSpotForm = ({
     error: undefined as Error | undefined,
   });
 
-  // Memoize options and callbacks to prevent unnecessary re-renders
-  const stableOptions = useMemo(() => options, [JSON.stringify(options)]);
-  const stableCallbacks = useMemo(() => callbacks, [JSON.stringify(callbacks)]);
+  // Options and callbacks are used directly
 
   const createForm = useCallback(async () => {
-    if (!formRef.current) return;
+    if (!elementRef.current) return;
 
-    const targetId = formRef.current.id || `hubspot-form-${portalId}-${formId}`;
-    formRef.current.id = targetId;
+    const targetId = elementRef.current.id || `hubspot-form-${portalId}-${formId}`;
+    elementRef.current.id = targetId;
 
     try {
-      setState((prev) => ({ ...prev, isLoading: true, hasError: false, error: undefined }));
-
       // Load HubSpot script and wait for it to be ready
       await loadHubSpotScript();
       await waitForHubSpot(loadingTimeout);
@@ -43,8 +45,9 @@ export const useHubSpotForm = ({
         portalId,
         formId,
         target: `#${targetId}`,
-        ...stableOptions,
-        ...stableCallbacks,
+        ...(region && { region }),
+        ...options,
+        ...callbacks,
       });
 
       setState({ isLoading: false, isLoaded: true, hasError: false, error: undefined });
@@ -53,28 +56,28 @@ export const useHubSpotForm = ({
       setState({ isLoading: false, isLoaded: false, hasError: true, error: formError });
 
       // Call error callback if provided
-      if (stableCallbacks.onFormDefinitionFetchError) {
-        stableCallbacks.onFormDefinitionFetchError(formError, {
+      if (callbacks.onFormDefinitionFetchError) {
+        callbacks.onFormDefinitionFetchError(formError, {
           portalId,
           formId,
           target: `#${targetId}`,
         });
       }
     }
-  }, [portalId, formId, stableOptions, stableCallbacks, loadingTimeout]);
+  }, [portalId, formId, region, options, callbacks, loadingTimeout]);
 
-  const reload = useCallback(() => {
-    if (formRef.current) {
-      formRef.current.innerHTML = '';
+  const reload = useCallback(async () => {
+    if (elementRef.current) {
+      elementRef.current.innerHTML = '';
     }
-    createForm();
+    await createForm();
   }, [createForm]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Only run on client side
-    if (typeof window === 'undefined') return;
+    if (!IS_CLIENT) return;
 
-    createForm();
+    if (elementRef.current) createForm();
   }, [createForm]);
 
   return {

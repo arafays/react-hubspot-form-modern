@@ -4,6 +4,7 @@
     "module": "CommonJS",
     "outDir": "dist/cjs",
     "noEmit": false,
-    "declaration": false
+    "declaration": false,
+    "declarationMap": false
   }
 }

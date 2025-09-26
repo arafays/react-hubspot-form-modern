@@ -2,7 +2,8 @@ import type React from 'react';
 import type { HubSpotFormProps } from '../types';
 
 interface HubSpotFormServerProps
-  extends Omit<HubSpotFormProps, 'loading' | 'error' | keyof import('../types').HubSpotCallbacks> {
+  extends Omit<HubSpotFormProps, 'loading' | 'error' | keyof import('../types').HubSpotCallbacks>,
+    React.HTMLAttributes<HTMLDivElement> {
   /**
    * Fallback content to show before hydration
    */
@@ -13,7 +14,7 @@ interface HubSpotFormServerProps
   preloadScript?: boolean;
 }
 
-const DefaultFallback: React.FC<{ portalId: string; formId: string }> = ({ portalId, formId }) => (
+const DefaultFallback: React.FC<{ portalId: string; formId: string }> = ({ portalId: _portalId, formId }) => (
   <div
     style={{
       padding: '40px 20px',

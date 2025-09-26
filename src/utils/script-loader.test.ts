@@ -1,8 +1,15 @@
+// Allow assignment to window.hbspt in tests
+declare global {
+  interface Window {
+    hbspt: any;
+  }
+}
+
 import {
-  loadHubSpotScript,
   isHubSpotScriptLoaded,
-  waitForHubSpot,
+  loadHubSpotScript,
   resetScriptState,
+  waitForHubSpot,
 } from './script-loader';
 
 describe('script-loader', () => {
@@ -12,10 +19,10 @@ describe('script-loader', () => {
     // Reset DOM state
     document.head.innerHTML = '';
     document.body.innerHTML = '';
-    
+
     // Reset window.hbspt
     delete (window as any).hbspt;
-    
+
     // Reset module state
     resetScriptState();
 
@@ -27,7 +34,7 @@ describe('script-loader', () => {
   afterEach(() => {
     // Clean up timers
     jest.clearAllTimers();
-    
+
     // Reset module state
     resetScriptState();
   });
@@ -64,7 +71,7 @@ describe('script-loader', () => {
     it('should return resolved promise if script is already loaded', async () => {
       // Simulate already loaded state
       window.hbspt = { create: jest.fn() };
-      
+
       // First load
       const mockScript = document.createElement('script');
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockScript);
@@ -110,7 +117,7 @@ describe('script-loader', () => {
 
       // Start loading
       const firstPromise = loadHubSpotScript();
-      
+
       // Start loading again immediately
       const secondPromise = loadHubSpotScript();
 
@@ -133,11 +140,13 @@ describe('script-loader', () => {
       const existingScript = document.createElement('script');
       existingScript.src = HUBSPOT_SCRIPT_URL;
       document.head.appendChild(existingScript);
-      
+
       // Mock hbspt being available
       window.hbspt = { create: jest.fn() };
 
-      const querySelectorSpy = jest.spyOn(document, 'querySelector').mockReturnValue(existingScript);
+      const querySelectorSpy = jest
+        .spyOn(document, 'querySelector')
+        .mockReturnValue(existingScript);
 
       const promise = loadHubSpotScript();
       await expect(promise).resolves.toBeUndefined();
@@ -153,16 +162,23 @@ describe('script-loader', () => {
       existingScript.src = HUBSPOT_SCRIPT_URL;
       document.head.appendChild(existingScript);
 
-      const querySelectorSpy = jest.spyOn(document, 'querySelector').mockReturnValue(existingScript);
-      const addEventListenerSpy = jest.spyOn(existingScript, 'addEventListener').mockImplementation((event, callback) => {
-        if (event === 'load') {
-          setTimeout(() => {
-            window.hbspt = { create: jest.fn() };
-            (callback as any)();
-          }, 10);
-        }
-        return undefined as any;
-      });
+      // Ensure hbspt is not available initially
+      delete (window as any).hbspt;
+
+      const querySelectorSpy = jest
+        .spyOn(document, 'querySelector')
+        .mockReturnValue(existingScript);
+      const addEventListenerSpy = jest
+        .spyOn(existingScript, 'addEventListener')
+        .mockImplementation((event, callback) => {
+          if (event === 'load') {
+            setTimeout(() => {
+              window.hbspt = { create: jest.fn() };
+              (callback as any)();
+            }, 10);
+          }
+          return undefined as any;
+        });
 
       const promise = loadHubSpotScript();
       await expect(promise).resolves.toBeUndefined();
@@ -204,16 +220,23 @@ describe('script-loader', () => {
       existingScript.src = HUBSPOT_SCRIPT_URL;
       document.head.appendChild(existingScript);
 
-      const querySelectorSpy = jest.spyOn(document, 'querySelector').mockReturnValue(existingScript);
-      const addEventListenerSpy = jest.spyOn(existingScript, 'addEventListener').mockImplementation((event, callback) => {
-        if (event === 'error') {
-          setTimeout(() => (callback as any)(), 10);
-        }
-        return undefined as any;
-      });
+      // Ensure hbspt is not available initially
+      delete (window as any).hbspt;
+
+      const querySelectorSpy = jest
+        .spyOn(document, 'querySelector')
+        .mockReturnValue(existingScript);
+      const addEventListenerSpy = jest
+        .spyOn(existingScript, 'addEventListener')
+        .mockImplementation((event, callback) => {
+          if (event === 'error') {
+            setTimeout(() => (callback as any)(new Error('Script error')), 10);
+          }
+          return undefined as any;
+        });
 
       const promise = loadHubSpotScript();
-      await expect(promise).rejects.toBeDefined();
+      await expect(promise).rejects.toThrow('Script error');
 
       querySelectorSpy.mockRestore();
       addEventListenerSpy.mockRestore();
@@ -243,9 +266,9 @@ describe('script-loader', () => {
       });
 
       expect(isHubSpotScriptLoaded()).toBe(false);
-      
+
       await loadHubSpotScript();
-      
+
       expect(isHubSpotScriptLoaded()).toBe(true);
 
       createElementSpy.mockRestore();
@@ -274,7 +297,7 @@ describe('script-loader', () => {
     it('should resolve immediately if HubSpot is already loaded', async () => {
       // Mock already loaded state
       window.hbspt = { create: jest.fn() };
-      
+
       // Manually trigger the internal loaded state (simulate previous successful load)
       const mockScript = document.createElement('script');
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockScript);
@@ -284,9 +307,9 @@ describe('script-loader', () => {
         }
         return node;
       });
-      
+
       await loadHubSpotScript();
-      
+
       createElementSpy.mockRestore();
       appendChildSpy.mockRestore();
 
@@ -300,18 +323,20 @@ describe('script-loader', () => {
       // Simulate HubSpot becoming available after some time
       setTimeout(() => {
         window.hbspt = { create: jest.fn() };
-        
+
         // Manually set the internal loaded state
         const mockScript = document.createElement('script');
         const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockScript);
-        const appendChildSpy = jest.spyOn(document.head, 'appendChild').mockImplementation(() => mockScript);
-        
+        const appendChildSpy = jest
+          .spyOn(document.head, 'appendChild')
+          .mockImplementation(() => mockScript);
+
         // Simulate successful load to set internal state
         loadHubSpotScript().then(() => {
           createElementSpy.mockRestore();
           appendChildSpy.mockRestore();
         });
-        
+
         if (mockScript.onload) {
           (mockScript.onload as any)();
         }
@@ -344,26 +369,30 @@ describe('script-loader', () => {
 
     it('should check for HubSpot availability at regular intervals', async () => {
       const promise = waitForHubSpot();
-      
+
       // Fast-forward by several intervals but not to timeout
       jest.advanceTimersByTime(500);
-      
+
       // HubSpot still not available, should not resolve yet
-      expect(Promise.race([promise, Promise.resolve('not-resolved')])).resolves.toBe('not-resolved');
+      expect(Promise.race([promise, Promise.resolve('not-resolved')])).resolves.toBe(
+        'not-resolved'
+      );
 
       // Make HubSpot available
       window.hbspt = { create: jest.fn() };
-      
+
       // Mock the internal loaded state
       const mockScript = document.createElement('script');
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockScript);
-      const appendChildSpy = jest.spyOn(document.head, 'appendChild').mockImplementation(() => mockScript);
-      
+      const appendChildSpy = jest
+        .spyOn(document.head, 'appendChild')
+        .mockImplementation(() => mockScript);
+
       await loadHubSpotScript().then(() => {
         createElementSpy.mockRestore();
         appendChildSpy.mockRestore();
       });
-      
+
       if (mockScript.onload) {
         (mockScript.onload as any)();
       }
@@ -376,42 +405,44 @@ describe('script-loader', () => {
 
     it('should clean up interval on resolution', async () => {
       const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-      
+
       // Make HubSpot available
       window.hbspt = { create: jest.fn() };
-      
+
       // Mock internal loaded state
       const mockScript = document.createElement('script');
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockScript);
-      const appendChildSpy = jest.spyOn(document.head, 'appendChild').mockImplementation(() => mockScript);
-      
+      const appendChildSpy = jest
+        .spyOn(document.head, 'appendChild')
+        .mockImplementation(() => mockScript);
+
       await loadHubSpotScript();
-      
+
       if (mockScript.onload) {
         (mockScript.onload as any)();
       }
-      
+
       createElementSpy.mockRestore();
       appendChildSpy.mockRestore();
 
       await waitForHubSpot();
 
       expect(clearIntervalSpy).toHaveBeenCalled();
-      
+
       clearIntervalSpy.mockRestore();
     });
 
     it('should clean up interval on timeout', async () => {
       const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-      
+
       const promise = waitForHubSpot(1000);
-      
+
       // Fast-forward past timeout
       jest.advanceTimersByTime(1001);
 
       await expect(promise).rejects.toThrow('HubSpot script loading timeout');
       expect(clearIntervalSpy).toHaveBeenCalled();
-      
+
       clearIntervalSpy.mockRestore();
     });
   });
@@ -438,7 +469,7 @@ describe('script-loader', () => {
       resetScriptState();
 
       // Should be able to load again
-      const secondPromise = loadHubSpotScript();
+      const _secondPromise = loadHubSpotScript();
       expect(createElementSpy).toHaveBeenCalledTimes(2);
 
       createElementSpy.mockRestore();
@@ -449,9 +480,9 @@ describe('script-loader', () => {
       // First load
       const mockScript1 = document.createElement('script');
       const createElementSpy = jest.spyOn(document, 'createElement');
-      
+
       createElementSpy.mockReturnValueOnce(mockScript1);
-      
+
       const appendChildSpy = jest.spyOn(document.head, 'appendChild').mockImplementation((node) => {
         setTimeout(() => {
           window.hbspt = { create: jest.fn() };
@@ -471,7 +502,7 @@ describe('script-loader', () => {
       const mockScript2 = document.createElement('script');
       createElementSpy.mockReturnValueOnce(mockScript2);
 
-      const secondPromise = loadHubSpotScript();
+      const _secondPromise = loadHubSpotScript();
 
       expect(createElementSpy).toHaveBeenCalledTimes(2);
 
@@ -506,20 +537,22 @@ describe('script-loader', () => {
       const createElementSpy = jest.spyOn(document, 'createElement').mockImplementation(() => {
         scriptCallCount++;
         const mockScript = document.createElement('script');
-        
+
         if (scriptCallCount === 1) {
           // First call succeeds
-          const appendChildSpy = jest.spyOn(document.head, 'appendChild').mockImplementation((node) => {
-            setTimeout(() => {
-              window.hbspt = { create: jest.fn() };
-              if (mockScript.onload) {
-                (mockScript.onload as any)();
-              }
-            }, 50);
-            return node;
-          });
+          const _appendChildSpy = jest
+            .spyOn(document.head, 'appendChild')
+            .mockImplementation((node) => {
+              setTimeout(() => {
+                window.hbspt = { create: jest.fn() };
+                if (mockScript.onload) {
+                  (mockScript.onload as any)();
+                }
+              }, 50);
+              return node;
+            });
         }
-        
+
         return mockScript;
       });
 

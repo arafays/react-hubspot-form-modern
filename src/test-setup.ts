@@ -5,10 +5,12 @@ const mockHbspt = {
   create: jest.fn(),
 };
 
-Object.defineProperty(window, 'hbspt', {
-  value: mockHbspt,
-  writable: true,
-});
+// if (typeof window !== 'undefined') {
+//   Object.defineProperty(window, 'hbspt', {
+//     value: mockHbspt,
+//     writable: true,
+//   });
+// }
 
 // Mock IntersectionObserver
 global.IntersectionObserver = jest.fn().mockImplementation(() => ({
@@ -49,93 +51,97 @@ global.MutationObserver = jest.fn().mockImplementation(() => ({
 }));
 
 // Mock performance API
-Object.defineProperty(window, 'performance', {
-  value: {
-    now: jest.fn(() => Date.now()),
-    mark: jest.fn(),
-    measure: jest.fn(),
-    getEntriesByName: jest.fn(() => []),
-    getEntriesByType: jest.fn(() => []),
-  },
-  writable: true,
-});
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'performance', {
+    value: {
+      now: jest.fn(() => Date.now()),
+      mark: jest.fn(),
+      measure: jest.fn(),
+      getEntriesByName: jest.fn(() => []),
+      getEntriesByType: jest.fn(() => []),
+    },
+    writable: true,
+  });
+}
 
 // Enhanced DOM mocking for integration tests
-Object.defineProperty(document, 'createRange', {
-  value: () => ({
-    setStart: jest.fn(),
-    setEnd: jest.fn(),
-    commonAncestorContainer: {
-      nodeName: 'BODY',
-      ownerDocument: document,
-    },
-    cloneContents: jest.fn(),
-    selectNodeContents: jest.fn(),
-    collapse: jest.fn(),
-  }),
-  writable: true,
-});
+// Object.defineProperty(document, 'createRange', {
+//   value: () => ({
+//     setStart: jest.fn(),
+//     setEnd: jest.fn(),
+//     commonAncestorContainer: {
+//       nodeName: 'BODY',
+//       ownerDocument: document,
+//     },
+//     cloneContents: jest.fn(),
+//     selectNodeContents: jest.fn(),
+//     collapse: jest.fn(),
+//   }),
+//   writable: true,
+// });
 
 // Mock HTMLElement methods that might be used
 HTMLElement.prototype.scrollIntoView = jest.fn();
 
 // Mock console methods to reduce noise in tests
-const originalConsoleError = console.error;
-const originalConsoleWarn = console.warn;
-const originalConsoleInfo = console.info;
+// const originalConsoleError = console.error;
+// const originalConsoleWarn = console.warn;
+// const originalConsoleInfo = console.info;
 
 beforeEach(() => {
   // Reset mocks
   jest.clearAllMocks();
 
   // Reset HubSpot mock
-  window.hbspt = mockHbspt;
+  // if (typeof window !== 'undefined') {
+  //   window.hbspt = mockHbspt;
+  // }
 
   // Reset DOM state for each test
-  document.head.innerHTML = '';
-  document.body.innerHTML = '';
+  // document.head.innerHTML = '';
+  // document.body.innerHTML = '';
 
   // Suppress specific console messages
-  console.error = jest.fn((message) => {
-    if (
-      typeof message === 'string' &&
-      (message.includes('Warning: ReactDOM.render') ||
-        message.includes('Warning: componentWillReceiveProps') ||
-        message.includes('Warning: An update to') ||
-        message.includes('not wrapped in act') ||
-        message.includes('Warning: useLayoutEffect does nothing on the server') ||
-        message.includes('Warning: Expected server HTML to contain'))
-    ) {
-      return;
-    }
-    originalConsoleError(message);
-  });
+  // console.error = jest.fn((message) => {
+  //   if (
+  //     typeof message === 'string' &&
+  //     (message.includes('Warning: ReactDOM.render') ||
+  //       message.includes('Warning: componentWillReceiveProps') ||
+  //       message.includes('Warning: An update to') ||
+  //       message.includes('not wrapped in act') ||
+  //       message.includes('Warning: useLayoutEffect does nothing on the server') ||
+  //       message.includes('Warning: Expected server HTML to contain'))
+  //   ) {
+  //     return;
+  //   }
+  //   originalConsoleError(message);
+  // });
 
-  console.warn = jest.fn((message) => {
-    if (
-      typeof message === 'string' && 
-      (message.includes('componentWillReceiveProps') ||
-       message.includes('Warning: React does not recognize') ||
-       message.includes('validateDOMNesting'))
-    ) {
-      return;
-    }
-    originalConsoleWarn(message);
-  });
+  // console.warn = jest.fn((message) => {
+  //   if (
+  //     typeof message === 'string' &&
+  //     (message.includes('componentWillReceiveProps') ||
+  //       message.includes('Warning: React does not recognize') ||
+  //       message.includes('validateDOMNesting'))
+  //   ) {
+  //     return;
+  //   }
+  //   originalConsoleWarn(message);
+  // });
 
-  console.info = jest.fn((message) => {
-    // Suppress info logs in tests unless specifically needed
-    if (process.env.NODE_ENV === 'test' && !process.env.VERBOSE_LOGS) {
-      return;
-    }
-    originalConsoleInfo(message);
-  });
+  // console.info = jest.fn((message) => {
+  //   // Suppress info logs in tests unless specifically needed
+  //   if (process.env.NODE_ENV === 'test' && !process.env.VERBOSE_LOGS) {
+  //     return;
+  //   }
+  //   originalConsoleInfo(message);
+  // });
 });
 
 afterEach(() => {
-  console.error = originalConsoleError;
-  console.warn = originalConsoleWarn;
-  console.info = originalConsoleInfo;
+  // console.error = originalConsoleError;
+  // console.warn = originalConsoleWarn;
+  // console.info = originalConsoleInfo;
 
   // Clean up any remaining timers
   jest.clearAllTimers();

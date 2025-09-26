@@ -1,5 +1,5 @@
 import type React from 'react';
-import { forwardRef } from 'react';
+import { forwardRef, useMemo } from 'react';
 import { useHubSpotForm } from '../hooks/useHubSpotForm';
 import type { HubSpotFormProps } from '../types';
 
@@ -41,13 +41,13 @@ export const HubSpotForm = forwardRef<HTMLDivElement, HubSpotFormProps>(
     {
       portalId,
       formId,
+      region,
       loading,
       error,
       className,
       style,
       options = {},
       loadingTimeout = 10000,
-      loadImmediately = true,
       onBeforeFormInit,
       onFormReady,
       onFormSubmit,
@@ -60,16 +60,28 @@ export const HubSpotForm = forwardRef<HTMLDivElement, HubSpotFormProps>(
     },
     ref
   ) => {
-    const callbacks = {
-      onBeforeFormInit,
-      onFormReady,
-      onFormSubmit,
-      onFormSubmitted,
-      onBeforeValidation,
-      onValidationMessage,
-      onFormDefinitionFetchError,
-      onFormSubmitError,
-    };
+    const memoizedCallbacks = useMemo(
+      () => ({
+        onBeforeFormInit,
+        onFormReady,
+        onFormSubmit,
+        onFormSubmitted,
+        onBeforeValidation,
+        onValidationMessage,
+        onFormDefinitionFetchError,
+        onFormSubmitError,
+      }),
+      [
+        onBeforeFormInit,
+        onFormReady,
+        onFormSubmit,
+        onFormSubmitted,
+        onBeforeValidation,
+        onValidationMessage,
+        onFormDefinitionFetchError,
+        onFormSubmitError,
+      ]
+    );
 
     const {
       formRef,
@@ -80,16 +92,15 @@ export const HubSpotForm = forwardRef<HTMLDivElement, HubSpotFormProps>(
     } = useHubSpotForm({
       portalId,
       formId,
+      region,
       options,
-      callbacks,
+      callbacks: memoizedCallbacks,
       loadingTimeout,
     });
 
     // Combine refs if external ref is provided
     const combinedRef = (node: HTMLDivElement | null) => {
-      if (formRef.current !== node) {
-        (formRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      }
+      formRef(node);
       if (typeof ref === 'function') {
         ref(node);
       } else if (ref) {

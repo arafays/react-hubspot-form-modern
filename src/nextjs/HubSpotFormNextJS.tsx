@@ -54,24 +54,30 @@ export const HubSpotFormNextJS = forwardRef<HTMLDivElement, HubSpotFormNextJSPro
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-      setIsClient(true);
+      Promise.resolve().then(() => setIsClient(true));
     }, []);
 
     // Add script preloading if requested
     useEffect(() => {
-      if (preloadScript && typeof window !== 'undefined') {
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'script';
-        link.href = 'https://js.hsforms.net/forms/embed/v2.js';
-        if (priority) {
-          link.fetchPriority = 'high';
-        }
-        document.head.appendChild(link);
+      if (preloadScript && typeof window !== 'undefined' && document.head) {
+        try {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'script';
+          link.href = 'https://js.hsforms.net/forms/embed/v2.js';
+          if (priority) {
+            link.fetchPriority = 'high';
+          }
+          document.head.appendChild(link);
 
-        return () => {
-          document.head.removeChild(link);
-        };
+          return () => {
+            if (document.head) {
+              try {
+                document.head.removeChild(link);
+              } catch {}
+            }
+          };
+        } catch {}
       }
     }, [preloadScript, priority]);
 

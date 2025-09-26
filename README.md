@@ -62,6 +62,7 @@ function NewsletterSignup() {
     <HubSpotForm
       portalId="your-portal-id"
       formId="your-form-id"
+      region="na1" // Required for newer HubSpot accounts
       options={{
         redirectUrl: 'https://example.com/thank-you',
         inlineMessage: 'Thanks for subscribing!',
@@ -103,6 +104,7 @@ export default function ContactPage() {
       <HubSpotFormServer
         portalId="your-portal-id"
         formId="your-form-id"
+        region="na1"
         preloadScript={true}
         fallback={
           <div className="bg-gray-100 p-8 rounded-lg text-center">
@@ -137,12 +139,13 @@ export default function ContactForm() {
     <HubSpotFormNextJS
       portalId="your-portal-id"
       formId="your-form-id"
+      region="na1"
       preloadScript={true}
       priority={true}
       onFormSubmitted={(data) => {
         // Track submission
         console.log('Form submitted:', data);
-        
+
         // Redirect to thank you page
         router.push('/thank-you');
       }}
@@ -188,6 +191,7 @@ function CustomFormComponent() {
   const { formRef, isLoading, isLoaded, hasError, error, reload } = useHubSpotForm({
     portalId: 'your-portal-id',
     formId: 'your-form-id',
+    region: 'na1',
     options: {
       cssClass: 'custom-form'
     },
@@ -229,6 +233,7 @@ function CustomFormComponent() {
 |------|------|----------|-------------|
 | `portalId` | `string` | ✅ | Your HubSpot Portal ID |
 | `formId` | `string` | ✅ | Your HubSpot Form ID |
+| `region` | `string` | ❌ | HubSpot data region (required for newer accounts) |
 | `loading` | `ReactNode` | ❌ | Custom loading component |
 | `error` | `ReactNode` | ❌ | Custom error component |
 | `className` | `string` | ❌ | CSS class for the form container |
@@ -242,6 +247,7 @@ All standard HubSpot form options are supported:
 
 | Option | Type | Description |
 |--------|------|-------------|
+| `region` | `string` | Data region for HubSpot account (required for newer accounts) |
 | `redirectUrl` | `string` | Redirect URL after form submission |
 | `inlineMessage` | `string` | Message to show after successful submission |
 | `cssClass` | `string` | CSS class to apply to the form |
